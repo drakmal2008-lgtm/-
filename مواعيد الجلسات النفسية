@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة حجوزات العيادة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            background-color: #f8fafc;
+        }
+        .form-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 1rem;
+            background: white;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #374151;
+        }
+        .input-field {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            ring: 2px solid #bfdbfe;
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            border-bottom-color: #2563eb;
+            color: #2563eb;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">نظام الإدارة الطبية الذكي</h1>
+            <p class="text-gray-600">إدارة بيانات المرضى، التقييم، والخطط العلاجية</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center mb-8 border-b border-gray-200">
+            <div id="tab-add" class="tab-btn active" onclick="switchTab('add')">تسجيل مريض جديد</div>
+            <div id="tab-list" class="tab-btn" onclick="switchTab('list')">قائمة المرضى والمواعيد</div>
+        </div>
+
+        <!-- Add Patient Section -->
+        <section id="section-add" class="space-y-6">
+            <form id="patientForm" class="form-card p-6 md:p-8">
+                <!-- Group 1: Personal Info -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-blue-700 border-r-4 border-blue-700 pr-3 mb-6">البيانات الشخصية</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="input-group">
+                            <label>اسم المريض</label>
+                            <input type="text" id="name" class="input-field" required placeholder="الاسم الرباعي">
+                        </div>
+                        <div class="input-group">
+                            <label>العمر</label>
+                            <input type="number" id="age" class="input-field" required>
+                        </div>
+                        <div class="input-group">
+                            <label>تاريخ الميلاد</label>
+                            <input type="date" id="dob" class="input-field" required>
+                        </div>
+                        <div class="input-group">
+                            <label>المرحلة الدراسية</label>
+                            <input type="text" id="education" class="input-field" placeholder="مثال: جامعي، ثانوي">
+                        </div>
+                        <div class="input-group">
+                            <label>الوظيفة</label>
+                            <input type="text" id="job" class="input-field" placeholder="جهة العمل أو المهنة">
+                        </div>
+                        <div class="input-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" id="phone" class="input-field" required placeholder="05xxxxxxxx">
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label class="block font-semibold mb-2">العنوان الكامل</label>
+                        <input type="text" id="address" class="input-field" placeholder="المدينة، الحي، الشارع">
+                    </div>
+                </div>
+
+                <!-- Group 2: Medical Condition -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-blue-700 border-r-4 border-blue-700 pr-3 mb-6">التشخيص والحالة الصحية</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="input-group">
+                            <label>نوع المشكلة</label>
+                            <input type="text" id="problemType" class="input-field" placeholder="وصف موجز لنوع الحالة">
+                        </div>
+                        <div class="input-group">
+                            <label>بداية الشكوى (التاريخ/المدة)</label>
+                            <input type="text" id="complaintStart" class="input-field" placeholder="منذ متى بدأت المشكلة؟">
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        <label class="block font-semibold mb-2">الأعراض الأساسية</label>
+                        <textarea id="symptoms" class="input-field h-24" placeholder="اكتب قائمة بالأعراض التي يعاني منها المريض..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Group 3: Assessment & Plan -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-blue-700 border-r-4 border-blue-700 pr-3 mb-6">التقييم والخطط العلاجية</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="input-group">
+                            <label>أدوات القياس والتشخيص</label>
+                            <textarea id="tools" class="input-field h-24" placeholder="الاختبارات أو الأدوات المستخدمة..."></textarea>
+                        </div>
+                        <div class="input-group">
+                            <label>الأهداف العلاجية</label>
+                            <textarea id="goals" class="input-field h-24" placeholder="ما الذي نسعى لتحقيقه؟"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Group 4: Administrative -->
+                <div class="mb-8">
+                    <h2 class="text-xl font-semibold text-blue-700 border-r-4 border-blue-700 pr-3 mb-6">المتابعة والمواعيد</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="input-group">
+                            <label>اسم المعالج المتابع</label>
+                            <input type="text" id="therapist" class="input-field" required placeholder="اسم الأخصائي المسؤول">
+                        </div>
+                        <div class="input-group">
+                            <label>مواعيد الحضور أسبوعياً</label>
+                            <input type="text" id="schedule" class="input-field" placeholder="مثال: الأحد والثلاثاء 4 عصراً">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-6">
+                    <button type="submit" class="btn-primary w-full md:w-auto">حفظ بيانات المريض</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- List Section (Hidden by default) -->
+        <section id="section-list" class="hidden">
+            <div class="form-card p-6 overflow-x-auto">
+                <table class="w-full text-right">
+                    <thead>
+                        <tr class="bg-gray-100 border-b">
+                            <th class="p-3">اسم المريض</th>
+                            <th class="p-3">الهاتف</th>
+                            <th class="p-3">نوع المشكلة</th>
+                            <th class="p-3">المعالج</th>
+                            <th class="p-3">المواعيد</th>
+                            <th class="p-3">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTableBody">
+                        <!-- Data will be injected here -->
+                    </tbody>
+                </table>
+                <div id="noData" class="text-center py-10 text-gray-500 hidden">لا يوجد مرضى مسجلين حالياً.</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification" class="fixed bottom-5 left-5 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 transition-transform duration-300">
+        تم حفظ البيانات بنجاح!
+    </div>
+
+    <script>
+        let patients = JSON.parse(localStorage.getItem('clinic_patients')) || [];
+
+        // Tab Switching Logic
+        function switchTab(tab) {
+            const addSection = document.getElementById('section-add');
+            const listSection = document.getElementById('section-list');
+            const addTab = document.getElementById('tab-add');
+            const listTab = document.getElementById('tab-list');
+
+            if (tab === 'add') {
+                addSection.classList.remove('hidden');
+                listSection.classList.add('hidden');
+                addTab.classList.add('active');
+                listTab.classList.remove('active');
+            } else {
+                addSection.classList.add('hidden');
+                listSection.classList.remove('hidden');
+                addTab.classList.remove('active');
+                listTab.classList.add('active');
+                renderPatients();
+            }
+        }
+
+        // Form Submission
+        document.getElementById('patientForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const patient = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value,
+                dob: document.getElementById('dob').value,
+                education: document.getElementById('education').value,
+                job: document.getElementById('job').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                problemType: document.getElementById('problemType').value,
+                complaintStart: document.getElementById('complaintStart').value,
+                symptoms: document.getElementById('symptoms').value,
+                tools: document.getElementById('tools').value,
+                goals: document.getElementById('goals').value,
+                therapist: document.getElementById('therapist').value,
+                schedule: document.getElementById('schedule').value,
+                createdAt: new Date().toLocaleDateString('ar-EG')
+            };
+
+            patients.push(patient);
+            localStorage.setItem('clinic_patients', JSON.stringify(patients));
+            
+            showNotification('تم تسجيل المريض بنجاح!');
+            this.reset();
+        });
+
+        // Render Table
+        function renderPatients() {
+            const tbody = document.getElementById('patientTableBody');
+            const noData = document.getElementById('noData');
+            tbody.innerHTML = '';
+
+            if (patients.length === 0) {
+                noData.classList.remove('hidden');
+                return;
+            }
+
+            noData.classList.add('hidden');
+            patients.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b hover:bg-gray-50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold">${p.name}</td>
+                    <td class="p-3 text-sm">${p.phone}</td>
+                    <td class="p-3 text-sm">${p.problemType || 'غير محدد'}</td>
+                    <td class="p-3 text-sm">${p.therapist}</td>
+                    <td class="p-3 text-sm text-blue-600 font-medium">${p.schedule || '-'}</td>
+                    <td class="p-3">
+                        <button onclick="deletePatient(${p.id})" class="text-red-500 hover:text-red-700 text-sm">حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deletePatient(id) {
+            if(confirm('هل أنت متأكد من حذف بيانات هذا المريض؟')) {
+                patients = patients.filter(p => p.id !== id);
+                localStorage.setItem('clinic_patients', JSON.stringify(patients));
+                renderPatients();
+            }
+        }
+
+        function showNotification(msg) {
+            const toast = document.getElementById('notification');
+            toast.innerText = msg;
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateY(100px)';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
